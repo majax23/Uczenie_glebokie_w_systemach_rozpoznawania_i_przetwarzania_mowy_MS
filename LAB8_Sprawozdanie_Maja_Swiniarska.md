@@ -17,7 +17,6 @@
 
 ## 2. Metoda i implementacja
 
-- **[Notatnik z kodem](LINK_DO_NOTATNIKA)** (`LAB8_Zadanie_Maja_Swiniarska.ipynb`)
 - **Narzędzia:** PyTorch 2.14.1 (CUDA), Transformers, pandas, Google Colab (GPU).
 
 ### 2.1. Model i jego wczytanie
@@ -68,7 +67,7 @@ Fragmenty oznaczone **[gen.]** to tekst wygenerowany przez model (sama kontynuac
 
 ### 3.1. Char-RNN — miary dla krótkiego początku z korpusu
 
-Długi początek dał **identyczne** wartości, a krótki-inny bardzo zbliżone (patrz 3.3).
+Długi początek dał **identyczne** wartości, a krótki-inny bardzo zbliżone.
 
 | Wariant | % słów z korpusu | Unikalne 3-gramy [%] | Unikalne słowa [%] |
 |---|---|---|---|
