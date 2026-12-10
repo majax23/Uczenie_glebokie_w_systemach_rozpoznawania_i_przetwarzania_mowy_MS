@@ -1,13 +1,16 @@
 # Sprawozdanie laboratoryjne
 
 **Przedmiot:** Uczenie głębokie w systemach rozpoznawania i przetwarzania mowy
-**Zajęcia nr / temat:** 9 — Klasyfikacja tekstu i analiza sentymentu
-**Autor / grupa:** Maja Świniarska / [uzupełnij grupę]
+
+**Zajęcia nr / temat:** 9. Klasyfikacja tekstu i analiza sentymentu
+
+**Autor / grupa:** Maja Świniarska GL.04
+
 **Data:** 10.12.2026
 
 ## 1. Cel ćwiczenia
 
-Celem ćwiczenia było sprawdzenie, czy model domenowy lepiej rozpoznaje sentyment w swojej domenie i jak radzi sobie poza nią. Jako domenę wybrano **finanse**. Model domenowy `bardsai/finance-sentiment-pl-base` porównano z polskim modelem odniesienia `Voicelab/herbert-base-cased-sentiment` na tych samych 36 ręcznie oznaczonych zdaniach, podzielonych na część ogólną i część finansową (po 18 zdań). Zadaniem dodatkowym było porównanie obu klasyfikatorów z klasyfikacją zero-shot opartą na NLI (`MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`).
+Celem ćwiczenia było sprawdzenie, czy model domenowy lepiej rozpoznaje sentyment w swojej domenie i jak radzi sobie poza nią. Jako domenę wybrano finanse. Model domenowy `bardsai/finance-sentiment-pl-base` porównano z polskim modelem odniesienia `Voicelab/herbert-base-cased-sentiment` na tych samych 36 ręcznie oznaczonych zdaniach, podzielonych na część ogólną i część finansową (po 18 zdań). Zadaniem dodatkowym było porównanie obu klasyfikatorów z klasyfikacją zero-shot opartą na NLI (`MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`).
 
 ## 2. Metoda i implementacja
 
@@ -23,11 +26,12 @@ Kolejność indeksów klas różni się między modelami, dlatego przed obliczen
 
 **Zbiór testowy.** 36 własnych zdań: 18 ogólnych (codzienne sytuacje: restauracja, kurier, transport, elektronika) i 18 finansowych (wyniki spółek, dywidendy, kursy, komunikaty zarządu). W każdej części jest po 6 zdań z każdej klasy (wymóg minimum 5). Etykiety przypisano ręcznie **przed** uruchomieniem modeli. Oznaczono 14 zdań trudniejszych, rozłożonych równo na obie części (po 7), z czterema zjawiskami językowymi:
 
-> 📋 **WKLEJ TUTAJ:** tabelę `crosstab` trudnych zdań (wynik komórki 5 w notatniku: zjawisko × część zbioru).
+<img width="987" height="440" alt="image" src="https://github.com/user-attachments/assets/9c72c35d-d813-4316-82a1-5ecafe9e16e9" />
+
 
 **Zasady oznaczania.** Wydźwięk oceniano z perspektywy autora wypowiedzi (część ogólna) oraz z perspektywy opisywanej spółki, czyli czy wiadomość jest dla niej korzystna, obojętna czy niekorzystna (część finansowa). Zdania neutralne to czysto informacyjne komunikaty bez wyraźnej oceny (godziny, terminy, kursy, adresy). Opinie mieszane (pochwała i krytyka w jednym zdaniu) oznaczano klasą przeważającą pod względem skutków dla autora lub spółki. Np. problem z komfortem po godzinie noszenia słuchawek lub spadek marż do najniższego poziomu od pięciu lat przeważają nad pochwałą, więc oba zdania mają etykietę negatywną.
 
-**Najważniejsze fragmenty kodu** (pełny kod: notatnik `LAB9_Zadanie_Maja_Swiniarska.ipynb`):
+**Najważniejsze fragmenty kodu**:
 
 ```python
 ref_pipe = pipeline('sentiment-analysis', model='Voicelab/herbert-base-cased-sentiment', device=dev)
