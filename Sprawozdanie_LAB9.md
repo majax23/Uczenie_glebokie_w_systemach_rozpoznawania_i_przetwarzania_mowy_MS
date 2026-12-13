@@ -1,13 +1,16 @@
 # Sprawozdanie laboratoryjne
 
 **Przedmiot:** Uczenie głębokie w systemach rozpoznawania i przetwarzania mowy
-**Zajęcia nr / temat:** 9 – Klasyfikacja tekstu i analiza sentymentu
-**Autor / grupa:** …
-**Data:** …
+
+**Zajęcia nr / temat:** 9. Klasyfikacja tekstu i analiza sentymentu
+
+**Autor / grupa:** Maja Świniarska GL.04
+
+**Data:** 10.12.2026
 
 ## 1. Cel ćwiczenia
 
-Celem ćwiczenia było sprawdzenie, czy model sentymentu wyspecjalizowany w jednej domenie lepiej rozpoznaje wydźwięk tekstów z tej domeny i jak radzi sobie poza nią. Jako domenę wybrano **wiadomości finansowe**. Model domenowy `bardsai/finance-sentiment-pl-base` porównano z polskim modelem odniesienia `Voicelab/herbert-base-cased-sentiment` na tym samym, ręcznie oznaczonym zbiorze 36 zdań (część ogólna i część finansowa). Dodatkowo (zadanie dla chętnych) uruchomiono klasyfikację zero-shot opartą na NLI.
+Celem ćwiczenia było sprawdzenie, czy model sentymentu wyspecjalizowany w jednej domenie lepiej rozpoznaje wydźwięk tekstów z tej domeny i jak radzi sobie poza nią. Jako domenę wybrano wiadomości finansowe. Model domenowy `bardsai/finance-sentiment-pl-base` porównano z polskim modelem odniesienia `Voicelab/herbert-base-cased-sentiment` na tym samym, ręcznie oznaczonym zbiorze 36 zdań (część ogólna i część finansowa). Dodatkowo uruchomiono klasyfikację zero-shot opartą na NLI.
 
 ## 2. Metoda i implementacja
 
@@ -17,11 +20,13 @@ Celem ćwiczenia było sprawdzenie, czy model sentymentu wyspecjalizowany w jedn
 |---|---|---|
 | Model odniesienia | `Voicelab/herbert-base-cased-sentiment` | polski klasyfikator sentymentu dostrojony na recenzjach |
 | Model domenowy | `bardsai/finance-sentiment-pl-base` | polskie wiadomości finansowe |
-| Zero-shot (dla chętnych) | `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` | NLI, wielojęzyczny (w tym polskie pary zdań) |
+| Zero-shot  | `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` | NLI, wielojęzyczny (w tym polskie pary zdań) |
 
 Środowisko: Google Colab (GPU T4), Hugging Face Transformers (`pipeline`), scikit-learn (metryki), pandas, matplotlib.
 
-**Zbiór testowy.** Przygotowano 36 własnych zdań po polsku: 18 w części ogólnej (codzienne sytuacje: usługi, sprzęt, transport, aplikacje) i 18 w części domenowej (krótkie komunikaty finansowe o spółkach). Każda część zawiera po 6 zdań z każdej klasy (`pozytywny`, `neutralny`, `negatywny`), czyli więcej niż wymagane minimum 5. Etykiety ręczne przypisano przed uruchomieniem modeli.
+**Zbiór testowy.** 
+
+Przygotowano 36 własnych zdań po polsku: 18 w części ogólnej (codzienne sytuacje: usługi, sprzęt, transport, aplikacje) i 18 w części domenowej (krótkie komunikaty finansowe o spółkach). Każda część zawiera po 6 zdań z każdej klasy (`pozytywny`, `neutralny`, `negatywny`). Etykiety ręczne przypisano przed uruchomieniem modeli.
 
 Wśród zdań jest 14 trudniejszych, po 7 w każdej części:
 
@@ -32,9 +37,13 @@ Wśród zdań jest 14 trudniejszych, po 7 w każdej części:
 | ironia | 1 | 1 | 2 |
 | pochwała + krytyka | 1 | 1 | 2 |
 
-**Instrukcja oznaczania.** Wydźwięk w części ogólnej oceniano z perspektywy autora wypowiedzi (klienta/użytkownika), a w części finansowej z perspektywy opisywanej spółki i jej akcjonariuszy: czy informacja jest dla niej korzystna, obojętna czy niekorzystna. Zdanie podające sam fakt bez oceny i bez jasnych skutków dla spółki oznaczano jako neutralne. W opiniach mieszanych o etykiecie decyduje ocena, która przeważa w skutkach dla autora lub spółki, zwykle ta podana po „ale”. Dlatego „Słuchawki grają świetnie, ale po godzinie bolą mnie uszy” oraz „Zysk wzrósł o 2%, ale marże spadły do najniższego poziomu od pięciu lat” mają etykietę negatywną.
+**Instrukcja oznaczania.** 
 
-**Implementacja.** Oba modele uruchomiono przez `pipeline("sentiment-analysis")` (batch 16, `truncation=True`). Najpierw sprawdzono `model.config.id2label`, ponieważ modele mają różną kolejność klas:
+Wydźwięk w części ogólnej oceniano z perspektywy autora wypowiedzi (klienta/użytkownika), a w części finansowej z perspektywy opisywanej spółki i jej akcjonariuszy: czy informacja jest dla niej korzystna, obojętna czy niekorzystna. Zdanie podające sam fakt bez oceny i bez jasnych skutków dla spółki oznaczano jako neutralne. W opiniach mieszanych o etykiecie decyduje ocena, która przeważa w skutkach dla autora lub spółki, zwykle ta podana po „ale”. Dlatego „Słuchawki grają świetnie, ale po godzinie bolą mnie uszy” oraz „Zysk wzrósł o 2%, ale marże spadły do najniższego poziomu od pięciu lat” mają etykietę negatywną.
+
+**Implementacja.** 
+
+Oba modele uruchomiono przez `pipeline("sentiment-analysis")` (batch 16, `truncation=True`). Najpierw sprawdzono `model.config.id2label`, ponieważ modele mają różną kolejność klas:
 
 - Voicelab: `{0: 'negative', 1: 'neutral', 2: 'positive'}`
 - bardsai finance: `{0: 'positive', 1: 'neutral', 2: 'negative'}`
@@ -58,7 +67,7 @@ def klasyfikuj(pipe, teksty, mapa):
 
 Metryki policzono funkcjami `accuracy_score`, `f1_score(average="macro")`, `confusion_matrix` i `classification_report` (z `zero_division=0`). W obu macierzach zachowano tę samą kolejność klas: etykiety ręczne są w wierszach, a predykcje w kolumnach. Zero-shot uruchomiono z trzema etykietami sentymentu, szablonem `Wydźwięk tej wypowiedzi jest {}.` i `multi_label=False`.
 
-Tabela ze zdaniami, etykietami ręcznymi, predykcjami i rodzajem trudności jest zapisana w notatniku oraz w plikach `tabela_predykcji.csv` i `tabela_predykcji_z_zeroshot.csv`. Notatnik: `LAB9_Zadanie.ipynb` (link do repozytorium: …).
+Tabela ze zdaniami, etykietami ręcznymi, predykcjami i rodzajem trudności jest zapisana w notatniku oraz w plikach `tabela_predykcji.csv` i `tabela_predykcji_z_zeroshot.csv`.
 
 ## 3. Wyniki
 
@@ -156,11 +165,17 @@ Przy tych dwóch ironicznych zdaniach zero-shot zachowuje się niespójnie. W zd
 | 32 | Akcje firmy potaniały o 12% po publikacji wyników. | negatywny | negatywny | **pozytywny** | Błąd modelu domenowego we własnej domenie. Słowo „potaniały” pochodzi raczej z języka konsumenckiego (tanieje, czyli korzystnie dla kupującego), a w wiadomościach giełdowych częściej pisze się „spadły”. Model mógł połączyć je z korzyścią. |
 | 18 | Aplikacja ciągle się zawiesza i nie da się z niej korzystać. | negatywny | negatywny | **neutralny** | Wyjście poza domenę: model finansowy nie zna słownictwa opinii o produktach i nawet jednoznaczną skargę uznaje za neutralną. To samo dotyczy #13 i #15. |
 
-**Trudne zdania trafione przez oba modele:** #16 „Nie polecam tego serwisu…” (negacja), #23 „Strata netto spółki była mniejsza, niż obawiali się analitycy” (ocena pośrednia, poprawnie pozytywna mimo słowa „strata”), #35 „Zysk wzrósł o 2%, ale marże spadły…” (pochwała + krytyka) oraz #12 i #30 (neutralne zdania z negacją). Negacja nie sprawia Voicelabowi trudności (0 błędów na 6 zdań). Model finansowy pomylił się w 3 z 6 zdań z negacją (#5, #24, #36) i we wszystkich trzech przypadkach przewidział klasę neutralną.
+**Trudne zdania trafione przez oba modele:** 
 
-**Czy specjalizacja pomogła?** W części finansowej model domenowy wypadł lepiej: 12/18 wobec 10/18 trafień (+11,1 p.p. accuracy, macro-F1 0,639 wobec 0,549). Zysk wynika głównie z poprawnego rozpoznawania neutralnych komunikatów (#27–#29) i z oceny z perspektywy spółki (#19, #21, #22). W części ogólnej sytuacja jest odwrotna: Voicelab ma 14/18 trafień wobec 11/18 (−16,7 p.p. dla modelu domenowego). Na całym zbiorze Voicelab jest minimalnie lepszy (24 wobec 23 trafień).
+#16 „Nie polecam tego serwisu…” (negacja), #23 „Strata netto spółki była mniejsza, niż obawiali się analitycy” (ocena pośrednia, poprawnie pozytywna mimo słowa „strata”), #35 „Zysk wzrósł o 2%, ale marże spadły…” (pochwała + krytyka) oraz #12 i #30 (neutralne zdania z negacją). Negacja nie sprawia Voicelabowi trudności (0 błędów na 6 zdań). Model finansowy pomylił się w 3 z 6 zdań z negacją (#5, #24, #36) i we wszystkich trzech przypadkach przewidział klasę neutralną.
 
-**Wielkość próbki.** Różnice są małe w liczbach bezwzględnych: 2 zdania w części domenowej i 3 w części ogólnej. W części finansowej Voicelab trafił 4 zdania, w których pomylił się model domenowy, a model domenowy trafił 6 zdań, w których pomylił się Voicelab. Dokładny test McNemara daje p ≈ 0,75, w części ogólnej (5 wobec 2) p ≈ 0,45, a na całym zbiorze p ≈ 1,0. Na 18 zdaniach na część nie można więc stwierdzić statystycznie istotnej przewagi żadnego modelu. Wyniki należy traktować jako wskazanie kierunku, a nie dowód.
+**Czy specjalizacja pomogła?** 
+
+W części finansowej model domenowy wypadł lepiej: 12/18 wobec 10/18 trafień (+11,1 p.p. accuracy, macro-F1 0,639 wobec 0,549). Zysk wynika głównie z poprawnego rozpoznawania neutralnych komunikatów (#27–#29) i z oceny z perspektywy spółki (#19, #21, #22). W części ogólnej sytuacja jest odwrotna: Voicelab ma 14/18 trafień wobec 11/18 (−16,7 p.p. dla modelu domenowego). Na całym zbiorze Voicelab jest minimalnie lepszy (24 wobec 23 trafień).
+
+**Wielkość próbki.** 
+
+Różnice są małe w liczbach bezwzględnych: 2 zdania w części domenowej i 3 w części ogólnej. W części finansowej Voicelab trafił 4 zdania, w których pomylił się model domenowy, a model domenowy trafił 6 zdań, w których pomylił się Voicelab. Dokładny test McNemara daje p ≈ 0,75, w części ogólnej (5 wobec 2) p ≈ 0,45, a na całym zbiorze p ≈ 1,0. Na 18 zdaniach na część nie można więc stwierdzić statystycznie istotnej przewagi żadnego modelu. Wyniki należy traktować jako wskazanie kierunku, a nie dowód.
 
 **Ograniczenia:**
 
